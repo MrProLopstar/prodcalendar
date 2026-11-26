@@ -3,5 +3,45 @@
     "date": "2020-05-08",
     "status": "short",
     "reason": "Shortened pre-holiday day under Government Decree No. 1375 of 10.10.2019; xmlcalendar marks it off because of Presidential Decree No. 294, which is recorded separately in nonworking.json."
+  },
+  {
+    "date": "2021-05-04",
+    "status": "off",
+    "reason": "Non-working day under Presidential Decree No. 242 of 23.04.2021; isdayoff.ru lists it as a workday."
+  },
+  {
+    "date": "2021-05-05",
+    "status": "off",
+    "reason": "Non-working day under Presidential Decree No. 242 of 23.04.2021; isdayoff.ru lists it as a workday."
+  },
+  {
+    "date": "2021-05-06",
+    "status": "off",
+    "reason": "Non-working day under Presidential Decree No. 242 of 23.04.2021; isdayoff.ru lists it as a workday."
+  },
+  {
+    "date": "2021-05-07",
+    "status": "off",
+    "reason": "Non-working day under Presidential Decree No. 242 of 23.04.2021; isdayoff.ru lists it as a workday."
+  },
+  {
+    "date": "2021-11-01",
+    "status": "off",
+    "reason": "Non-working day under Presidential Decree No. 595 of 20.10.2021; isdayoff.ru lists it as a workday."
+  },
+  {
+    "date": "2021-11-02",
+    "status": "off",
+    "reason": "Non-working day under Presidential Decree No. 595 of 20.10.2021; isdayoff.ru lists it as a workday."
+  },
+  {
+    "date": "2021-11-03",
+    "status": "off",
+    "reason": "Non-working day under Presidential Decree No. 595 of 20.10.2021; isdayoff.ru lists it as a workday. The shortened day is recorded in nonworking.json."
+  },
+  {
+    "date": "2022-05-04",
+    "status": "work",
+    "reason": "Regular working day between the May holidays; isdayoff.ru marks it off while xmlcalendar.ru and the production calendar treat it as a workday."
   }
 ]

@@ -90,6 +90,24 @@ const fromXmlCalendar = async (year: number): Promise<Status[]> => {
   return statuses;
 };
 
+// xmlcalendar.ru does not answer GitHub-hosted runners (DNS resolves to nothing
+// and TCP/443 times out), so the cross-check is optional. isdayoff.ru stays the
+// source of truth when xmlcalendar is unreachable.
+let xmlCalendarReachable = true;
+
+const tryXmlCalendar = async (year: number): Promise<Status[] | null> => {
+  if (!xmlCalendarReachable) return null;
+  try {
+    return await fromXmlCalendar(year);
+  } catch (error: unknown) {
+    if (error instanceof NotPublished) throw error;
+    xmlCalendarReachable = false;
+    const reason = error instanceof Error ? error.message : String(error);
+    process.stderr.write(`xmlcalendar.ru is unreachable, continuing with isdayoff.ru only (${reason})\n`);
+    return null;
+  }
+};
+
 const kindOf = (date: Date, status: Status, nonWorking: boolean): string => {
   const weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
   if (nonWorking && status === 'short') return 'm';
@@ -110,9 +128,11 @@ const years: string[] = [];
 const conflicts: string[] = [];
 
 for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 1) {
-  let sources: readonly [Status[], Status[]];
+  let a: Status[];
+  let b: Status[] | null;
   try {
-    sources = await Promise.all([fromIsDayOff(year), fromXmlCalendar(year)]);
+    a = await fromIsDayOff(year);
+    b = await tryXmlCalendar(year);
   } catch (error: unknown) {
     if (error instanceof NotPublished && year > PUBLISHED_YEAR) {
       process.stdout.write(`${year}: not published yet
@@ -121,8 +141,7 @@ for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 1) {
     }
     throw error;
   }
-  const [a, b] = sources;
-  if (a[0] !== 'off' || b[0] !== 'off') {
+  if (a[0] !== 'off' || (b !== null && b[0] !== 'off')) {
     if (year > PUBLISHED_YEAR) {
       process.stdout.write(`${year}: placeholder data (January 1 is not a holiday), not published yet
 `);
@@ -136,10 +155,10 @@ for (let year = FIRST_YEAR; year <= LAST_YEAR; year += 1) {
     const iso = isoOf(date);
     const override = overrideByDate.get(iso);
     const left = a[index];
-    const right = b[index];
-    if (left === undefined || right === undefined) throw new Error(`${iso}: missing data`);
-    if (override === undefined && left !== right) conflicts.push(`${iso}: isdayoff=${left} xmlcalendar=${right}`);
-    const status = isOfficialShort(iso) ? 'short' : (override?.status ?? right);
+    const right = b?.[index];
+    if (left === undefined || (b !== null && right === undefined)) throw new Error(`${iso}: missing data`);
+    if (b !== null && right !== undefined && override === undefined && left !== right) conflicts.push(`${iso}: isdayoff=${left} xmlcalendar=${right}`);
+    const status = isOfficialShort(iso) ? 'short' : (override?.status ?? right ?? left);
     encoded += kindOf(date, status, isNonWorking(iso));
   }
   years.push(encoded);
