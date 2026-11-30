@@ -2,6 +2,10 @@
 
 All notable changes to this project are documented here. The project follows [Semantic Versioning](https://semver.org).
 
+## 0.2.0
+
+- Production calendar for 2027, checked against isdayoff.ru and xmlcalendar.ru day by day
+
 ## 0.1.2
 
 - Renamed to prodcalendar everywhere: npm `prodcalendar`, JSR and GitHub Packages `@mrprolopstar/prodcalendar`, repository MrProLopstar/prodcalendar. npm rejects `prodcal` as too similar to an existing package. The old JSR package `@mrprolopstar/prodcal` stays at 0.1.1
